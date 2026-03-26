@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document:::</title>
+        <style>
+            body {
+                background-color: black;
+                
+                font-family: Arial, sans-serif;
+            }
+            button {
+                padding: 10px 20px;
+                
+                border: none;
+            }
+            p {
+                padding: 10px 0;
+                color: white;
+            }
+            #verifcar {
+                margin: 20px 150px;
+                background-color: green;
+            }
+            #vip {
+                background:transparent;
+                border: none;            
+                color: #111;             
+                cursor: default;
+                
+                
+            }
+            h3 {
+                color: white;
+            }
+            #ventana-registro {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                background-color: rgba(0, 0, 0, 0.8); /* Fondo oscuro transparente */
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000; /* Para que esté por encima de todo */
+            }
+            .modal {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+                display: none; /* Empezamos ocultos */
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+
+}
+            .contenido-modal {
+                background-color: #222;
+                padding: 30px;
+                border: 2px solid green;
+                border-radius: 10px;
+                text-align: center;
+            }
+            #cuenta {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+            }
+            #boton-sesion {
+                top: 50px ;
+                right:10px;
+                position: fixed;
+            }
+
+            
+        </style>
+    </head>
+    <body>
+        <h3>escribe las stast tuyas</h3>
+
+        <div class="personaje">
+            <p>¿Qué personaje buscas?</p>
+            <input type="text" id="vida" placeholder="tu vida">
+            <input type="text" id="magia" placeholder="tu magia">
+            <input type="text"id="ataque"placeholder="ataque">
+            
+        </div>
+        <button id="verifcar" onclick="verificar()">Verificar su rol</button>
+        <p id="mensaje"> aqui es donde aparece tu rol recomendado!</p> 
+        <button id="vip" onclick="vip()"></button>
+
+        <div id="ventana-registro" style="display: none;" class="modal">
+
+            <div class="contenido-modal">
+                <h2>📝 Crear Nueva Cuenta</h2>
+                <input type="text" id="nuevo-usuario" placeholder="Nombre de piloto">
+                <input type="password" id="nueva-pass" placeholder="Contraseña">
+                <button onclick="registrarUsuario()">Guardar y Entrar</button>
+                <button onclick="cerrarVentana()">Cancelar</button>
+            </div>
+        </div>
+        <button id="boton-sesion" onclick="cerrarlogin()">inicias sesion🎎</button>
+        <div id="inicio-sesion" style="display: none;" class="modal">
+            <div class="contenido-modal">
+                <h2>inicio de sesion🎎</h2>
+                <input type="text" id="usuario" placeholder="nombre">
+                <input type="text" id="pass-viejo" placeholder="Contraseña">
+                <button onclick="iniciarsesion()">entrar</button>
+                <button onclick="cerrarVentana()">cerrar</button>
+            </div>
+        </div>
+    <button onclick="abrirVentana()" id="cuenta">Crear Cuenta</button>
+    <script>
+        let isvip = false;
+
+        // Al cargar la página, recuperamos el nombre si ya existe
+        window.onload = function() {
+            let guardado = localStorage.getItem("cuenta1");
+            if (guardado) {
+                console.log("hay cuentas listas para ser logueada")
+            }
+        }
+
+        function verificar() {
+            let hp = Number(document.getElementById("vida").value);
+            let mn = Number(document.getElementById("magia").value);
+            let at = Number(document.getElementById("ataque").value);
+            let mensaje = document.getElementById("mensaje");
+
+            // PRIORIDAD 1: Vacío o Roto
+            if (hp == 0 && at == 0 && mn == 0) {
+                mensaje.innerHTML = "Asigna puntos primero";
+                mensaje.style.color = "red";
+            }
+            else if (hp > 1000 || at > 1000 || mn > 1000) {
+                mensaje.innerHTML = "Muy roto para el juego. Solo el creador puede tener esas stats🎇";
+                mensaje.style.color = "orange";
+            }
+            // PRIORIDAD 2: VIP (Antes que los roles normales)
+            else if ((hp >= 800 || mn >= 800 || at >= 800) && isvip === true) {
+                mensaje.innerHTML = "Eres VIP, puedes mantener estas stats 💎";
+                mensaje.style.color = "gold";
+            }
+            else if ((hp >= 800 || mn >= 800 || at >= 800) && isvip === false) {
+                mensaje.innerHTML = "Aún no eres VIP. Presiona el botón secreto 💎";
+                mensaje.style.color = "silver";
+            }
+            // PRIORIDAD 3: Roles normales
+            else if (mn > at || mn > hp) {
+                mensaje.innerHTML = "Rol recomendado: Mago 🔮";
+                mensaje.style.color = "green";
+            }
+            else if (at > mn) {
+                mensaje.innerHTML = "Rol recomendado: Guerrero ⚔";
+                mensaje.style.color = "green";
+            }
+            else if (hp > at) {
+                mensaje.innerHTML = "Rol recomendado: Tanque 🛡";
+                mensaje.style.color = "green";
+            }
+        }
+
+        function vip() {
+            let vipButton = document.getElementById("vip");
+            vipButton.innerHTML = "ya eres VIP";
+            vipButton.style.backgroundColor = "gold";
+            isvip = true;
+        }
+
+        function abrirVentana() {
+            document.getElementById("ventana-registro").style.display = "flex";
+        }
+
+        function cerrarVentana() {
+            document.getElementById("ventana-registro").style.display = "none";
+            document.getElementById("inicio-sesion").style.display = "none";
+        }
+
+        // Esta función ahora abre el login correctamente
+        function cerrarlogin() {
+            document.getElementById("inicio-sesion").style.display = "flex";
+        }
+
+        function registrarUsuario() {
+            let user = document.getElementById("nuevo-usuario").value;
+            let pass = document.getElementById("nueva-pass").value;
+
+            if (user === "" || pass === "") {
+                alert("No dejes espacios vacíos por favor");
+                return;
+            }
+
+            let cuenta = { nombre: user, pas: pass }
+            localStorage.setItem("cuenta1", JSON.stringify(cuenta));
+            document.getElementById("cuenta").innerHTML = user;
+            cerrarVentana();
+        }
+
+        function iniciarsesion() {
+            // CORRECCIÓN: Usamos .value y los IDs correctos del HTML
+            let intento_nombre = document.getElementById("usuario").value;
+            let intento_pass = document.getElementById("pass-viejo").value;
+            let guardado = localStorage.getItem("cuenta1");
+
+            if (guardado) {
+                let datos = JSON.parse(guardado);
+
+                // Comparamos los VALORES
+                if (intento_nombre === datos.nombre && intento_pass === datos.pas) {
+                    alert("Inicio de sesión correcto, " + datos.nombre);
+                    document.getElementById("boton-sesion").style.display = "none";
+                    document.getElementById("cuenta").innerHTML = datos.nombre;
+                    cerrarVentana();
+                } else {
+                    alert("Contraseña o nombre incorrecto");
+                }
+            } else {
+                alert("No hay ninguna cuenta registrada. ¡Crea una primero!");
+            }
+        }
+    </script>
+
+    </body>
+</html>
